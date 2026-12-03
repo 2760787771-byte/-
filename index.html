@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b3a">
+  <meta name="description" content="两种扫码整蛊体验：系统通知演示和 QQ 邮箱草稿。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>扫码整蛊</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+      background: radial-gradient(ellipse at 50% 0%, #363779, #171b3a 66%); color: #fbfaff;
+    }
+    main { width: min(100%, 520px); }
+    nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 16px; background: #10132d; margin-bottom: 12px; }
+    nav a { text-align: center; padding: 12px 6px; border-radius: 11px; text-decoration: none; color: #dddcf5; font-weight: 650; }
+    nav a[aria-current] { background: #38396a; color: white; }
+    section { padding: clamp(22px, 6vw, 38px); border: 1px solid #515381; border-radius: 24px; background: #202449; box-shadow: 0 16px 48px #10132d80; }
+    .icon { display: grid; place-items: center; width: 58px; height: 58px; background: #393c73; color: #d9d3ff; font-size: 30px; border-radius: 17px; }
+    h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); margin: 18px 0 8px; }
+    p { line-height: 1.65; margin: 0 0 18px; color: #dddcf5; }
+    label { display: block; margin-bottom: 7px; font-weight: 650; }
+    input, button { font: inherit; width: 100%; border-radius: 11px; min-height: 48px; padding: 10px 13px; }
+    input { background: #161a39; color: #fff; border: 1px solid #7578a9; margin-bottom: 12px; }
+    input::placeholder { color: #a9abca; }
+    button { cursor: pointer; color: #21183e; background: #d7c9ff; border: 0; font-weight: 750; }
+    button:hover:not(:disabled) { background: #e9e1ff; }
+    button:disabled { opacity: .65; cursor: default; }
+    a { color: #e1d6ff; }
+    :focus-visible { outline: 3px solid #f3da8c; outline-offset: 3px; }
+    .hint, .status { margin: 13px 0 0; font-size: .95rem; }
+    .status:empty { margin: 0; }
+    .status { color: #f3da8c; }
+    .video { display: inline-block; margin-top: 19px; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="选择体验">
+      <a id="notification-link" href="./?mode=notification" aria-current="page">系统通知</a>
+      <a id="mail-link" href="./?mode=mail">QQ 邮箱</a>
+    </nav>
+
+    <section id="notification" aria-labelledby="notification-title">
+      <div class="icon" aria-hidden="true">🔔</div>
+      <h1 id="notification-title">系统通知演示</h1>
+      <p>点一下，允许浏览器发送通知，就能试一次系统通知。</p>
+      <button id="notify" type="button" disabled>试发一条通知</button>
+      <p class="hint">iPhone 或 iPad（16.4 及以上）请用 Safari 添加到主屏幕，再从图标打开。Android 请用支持网页通知的浏览器，比如 Chrome。</p>
+      <p class="status" id="notification-status" role="status"></p>
+      <a class="video" href="https://b23.tv/K4yq0SL" target="_blank" rel="noopener noreferrer">直接看视频</a>
+    </section>
+
+    <section id="mail" aria-labelledby="mail-title" hidden>
+      <div class="icon" aria-hidden="true">✉</div>
+      <h1 id="mail-title">QQ 邮箱提醒</h1>
+      <p>填入自己的 QQ 邮箱，用设备上配置好的邮件应用打开草稿。确认后由你手动发送。</p>
+      <form id="draft">
+        <label for="recipient">你的 QQ 邮箱</label>
+        <input id="recipient" type="email" placeholder="123456789@qq.com" autocomplete="email" maxlength="71" required aria-describedby="mail-status">
+        <button id="open-draft" type="submit" disabled>打开邮件草稿</button>
+      </form>
+      <p class="status" id="mail-status" role="status"></p>
+    </section>
+
+    <noscript><p>请启用 JavaScript 后重新打开网页。</p></noscript>
+  </main>
+
+  <script>
+    const title = '你被骗了 😂';
+    const lyric = 'Never Gonna Give You Up 🎵';
+    const video = 'https://b23.tv/K4yq0SL';
+    const mailMode = new URLSearchParams(location.search).get('mode') === 'mail';
+
+    if (mailMode) {
+      document.title = 'QQ 邮箱提醒 · 扫码整蛊';
+      document.querySelector('#notification').hidden = true;
+      document.querySelector('#mail').hidden = false;
+      document.querySelector('#notification-link').removeAttribute('aria-current');
+      document.querySelector('#mail-link').setAttribute('aria-current', 'page');
+
+      const form = document.querySelector('#draft');
+      const recipient = document.querySelector('#recipient');
+      const status = document.querySelector('#mail-status');
+      document.querySelector('#open-draft').disabled = false;
+      recipient.addEventListener('input', () => { status.textContent = ''; });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const address = recipient.value.trim();
+        if (!/^[a-z0-9][a-z0-9._+-]{0,63}@qq\.com$/i.test(address)) {
+          status.textContent = '请输入以 @qq.com 结尾的 QQ 邮箱。';
+          recipient.focus();
+          return;
+        }
+        const body = ['恭喜你成功上钩！', '', lyric, '', video].join('\r\n');
+        const to = encodeURIComponent(address.split('@')[0]) + '@qq.com';
+        status.textContent = '请在邮件应用中确认并手动发送。如果没有弹出，请检查默认邮件应用。';
+        location.href = `mailto:${to}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      });
+    } else {
+      document.title = '系统通知演示 · 扫码整蛊';
+      const button = document.querySelector('#notify');
+      const status = document.querySelector('#notification-status');
+      const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+      if (appleMobile && !standalone) {
+        status.textContent = '在 Safari 点「分享」→「添加到主屏幕」，然后从主屏幕打开。';
+      } else if (!isSecureContext || !('Notification' in window) ||
+                 !('serviceWorker' in navigator) || !('ServiceWorkerRegistration' in window) ||
+                 !('showNotification' in ServiceWorkerRegistration.prototype)) {
+        status.textContent = '当前环境无法显示网页通知。可以换用 Chrome 或从 Safari 的主屏幕图标打开。';
+      } else {
+        const registration = navigator.serviceWorker.register('./sw.js')
+          .then(() => navigator.serviceWorker.ready)
+          .catch(() => null);
+        let timeout;
+        const deadline = new Promise(resolve => { timeout = setTimeout(() => resolve(null), 12000); });
+        Promise.race([registration, deadline]).then(worker => {
+          clearTimeout(timeout);
+          if (!worker) {
+            status.textContent = '通知组件加载失败，请刷新页面后重试。';
+            return;
+          }
+          button.disabled = false;
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            try {
+              let permission = Notification.permission;
+              if (permission === 'default') permission = await Notification.requestPermission();
+              if (permission !== 'granted') {
+                status.textContent = permission === 'denied'
+                  ? '通知权限已关闭。可在浏览器或系统设置中开启后重试。'
+                  : '没有获得通知权限。';
+                return;
+              }
+              await worker.showNotification(title, {
+                body: `恭喜你成功上钩！${lyric}`,
+                icon: new URL('./icon-192.png', location.href).href,
+                tag: 'prank-demo'
+              });
+              status.textContent = '已请求显示通知。点击通知可打开视频。';
+            } catch {
+              status.textContent = '设备未能显示通知。请检查通知设置，或直接打开视频。';
+            } finally {
+              button.disabled = false;
+            }
+          });
+        });
+      }
+    }
+  </script>
+</body>
+</html>

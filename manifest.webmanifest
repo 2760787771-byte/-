@@ -1,0 +1,15 @@
+{
+  "name": "扫码整蛊",
+  "short_name": "扫码整蛊",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./?mode=notification",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171b3a",
+  "theme_color": "#171b3a",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
